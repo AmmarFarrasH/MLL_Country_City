@@ -1,0 +1,11 @@
+# depslib dependency file v1.0
+1796611272 source:c:\users\ammar\documents\kuliah\semester 3\struktur data\tubes\mll_country_city\main.cpp
+	<iostream>
+	"MLL.h"
+
+1796560190 c:\users\ammar\documents\kuliah\semester 3\struktur data\tubes\mll_country_city\mll.h
+	<iostream>
+
+1796560853 source:c:\users\ammar\documents\kuliah\semester 3\struktur data\tubes\mll_country_city\mll.cpp
+	"MLL.h"
+
