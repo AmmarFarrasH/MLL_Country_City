@@ -8,42 +8,39 @@ int main()
     ListNegara L;
     createList(L);
 
-    adrNegara p1 = createParent("Indonesia", 1904569);
-
-    adrNegara p2 = new elmNegara;
-    p2->info.nama = "Jepang";
-    p2->info.luasWilayah = 377975;
-    p2->next = nullptr;
-    p2->prev = nullptr;
-    p2->firstKota = nullptr;
-
-    L.first = p1;
-    L.last = p2;
-    p1->next = p2;
-    p2->prev = p1;
-
-    adrKota k1 = createChild("Jakarta", 661.5);
-
-    adrKota k2 = new elmKota;
-    k2->info.nama = "Bandung";
-    k2->info.luasKota = 167.3;
-    k2->next = nullptr;
-    k2->prev = nullptr;
-
-    p1->firstKota = k1;
-    k1->next = k2;
-    k2->prev = k1;
-
-    adrKota k3 = new elmKota;
-    k3->info.nama = "Tokyo";
-    k3->info.luasKota = 2194;
-    k3->next = nullptr;
-    k3->prev = nullptr;
-    p2->firstKota = k3;
-
+    const int n = 5;
     string namaNegara, namaKota;
+    int jumlahKota;
+    double luasKota;
 
-    cout << "===== DATA NEGARA =====" << endl;
+    cout << "===== INPUT DATA 5 NEGARA =====" << endl;
+    cout << "(Isi jumlah kota = 0 jika negara tidak memiliki kota)" << endl;
+
+    for (int i = 1; i <= n; i++) {
+        cout << "\n--- Negara ke-" << i << " ---" << endl;
+        cout << "Nama Negara : ";
+        getline(cin >> ws, namaNegara);
+
+        // DIUBAH: createParent 1 parameter + insertParent
+        adrNegara p = createParent(namaNegara);
+        insertParent(L, p);
+
+        cout << "Jumlah Kota : ";
+        cin >> jumlahKota;
+
+        for (int j = 1; j <= jumlahKota; j++) {
+            cout << "  Nama Kota ke-" << j << "       : ";
+            getline(cin >> ws, namaKota);
+            cout << "  Luas Kota ke-" << j << " (km2) : ";
+            cin >> luasKota;
+
+            // DIUBAH: createChild + insertChild agar luasWilayah negara langsung bertambah
+            adrKota k = createChild(namaKota, luasKota);
+            insertChild(p, k);
+        }
+    }
+
+    cout << "\n===== DATA NEGARA =====" << endl;
     printAll(L);
     cout << "=============================" << endl;
 
@@ -53,8 +50,9 @@ int main()
 
     adrNegara hasilNegara = findParent(L, namaNegara);
     if (hasilNegara != nullptr) {
+        // DIUBAH: dibagi 1000.0 & satuan ribu km2 agar konsisten dengan printAll
         cout << "[Ditemukan] Negara: " << hasilNegara->info.nama
-             << " (Luas: " << hasilNegara->info.luasWilayah << " km2)" << endl;
+             << " (Luas: " << hasilNegara->info.luasWilayah / 1000.0 << " ribu km2)" << endl;
 
         cout << "\n=== CARI DATA KOTA (FIND CHILD) ===" << endl;
         cout << "Masukkan Nama Kota di " << hasilNegara->info.nama << " yang dicari: ";
@@ -62,8 +60,9 @@ int main()
 
         adrKota hasilKota = findChild(hasilNegara, namaKota);
         if (hasilKota != nullptr) {
+            // DIUBAH: dibagi 1000.0 & satuan ribu km2 agar konsisten dengan printAll
             cout << "[Ditemukan] Kota: " << hasilKota->info.nama
-                 << " (Luas: " << hasilKota->info.luasKota << " km2)" << endl;
+                 << " (Luas: " << hasilKota->info.luasKota / 1000.0 << " ribu km2)" << endl;
         } else {
             cout << "[Tidak Ditemukan] Kota '" << namaKota << "' tidak ada di " << hasilNegara->info.nama << "." << endl;
         }
@@ -82,6 +81,7 @@ int main()
     getline(cin >> ws, namaNegara);
     deleteParent(L, namaNegara);
 
+    cout << "\n===== DATA NEGARA TERBARU =====" << endl;
     printAll(L);
 
     cout << "\n=== PENGUJIAN SELESAI ===" << endl;

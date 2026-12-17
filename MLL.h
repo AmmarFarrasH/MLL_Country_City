@@ -38,20 +38,24 @@ struct ListNegara {
 
 // Parent
 void createList(ListNegara &L);
-adrNegara createParent(string nama, double luasWilayah);
+adrNegara createParent(string nama);
 void insertParent(ListNegara &L, adrNegara p);
 void deleteParent(ListNegara &L, string namaNegara);
 adrNegara findParent(ListNegara L, string namaNegara);
-void sortNegaraByLuas(ListNegara &L);
 
 // Child
 adrKota createChild(string nama, double luasKota);
 void insertChild(adrNegara p, adrKota k);
 void deleteChild(adrNegara p, string namaKota);
 adrKota findChild(adrNegara p, string namaKota);
-void sortKotaByLuas(adrNegara P);
 
 // Print
+void printNegara(ListNegara L);
+void printKota(ListNegara L);
 void printAll(ListNegara L);
+
+// Fitur tambahan
+void sortNegaraByLuas(ListNegara &L);
+void sortKotaByLuas(adrNegara P);
 
 #endif // MLL_H_INCLUDED
