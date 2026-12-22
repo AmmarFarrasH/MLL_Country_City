@@ -1,22 +1,22 @@
 #include "MLL.h"
 
 // parent
-void createList(ListNegara &L) {
+void createListNegara(ListNegara &L) {
     L.first = nullptr;
     L.last = nullptr;
 }
 
-adrNegara createParent(string nama) {
+adrNegara createNegara(string nama) {
     adrNegara p = new elmNegara;
     p->info.nama = nama;
     p->info.luasWilayah = 0;
     p->next = nullptr;
     p->prev = nullptr;
-    p->firstKota = nullptr;
+    p->firstRelasi = nullptr;
     return p;
 }
 
-void insertParent(ListNegara &L, adrNegara p) {
+void insertNegara(ListNegara &L, adrNegara p) {
     if (p == nullptr) {
         cout << "Data negara tidak valid" << endl;
     } else if (L.first == nullptr) {
@@ -29,7 +29,7 @@ void insertParent(ListNegara &L, adrNegara p) {
     }
 }
 
-adrNegara findParent(ListNegara L, string namaNegara) {
+adrNegara findNegara(ListNegara L, string namaNegara) {
     adrNegara p = L.first;
     adrNegara hasil = nullptr;
 
@@ -43,19 +43,19 @@ adrNegara findParent(ListNegara L, string namaNegara) {
     return hasil;
 }
 
-void deleteParent(ListNegara &L, string namaNegara) {
-    adrNegara p = findParent(L, namaNegara);
+void deleteNegara(ListNegara &L, string namaNegara) {
+    adrNegara p = findNegara(L, namaNegara);
 
     if (p == nullptr) {
         cout << "Data negara tidak ditemukan" << endl;
     } else {
-        adrKota k = p->firstKota;
-        while (k != nullptr) {
-            adrKota temp = k;
-            k = k->next;
+        adrRelasi r = p->firstRelasi;
+        while (r != nullptr) {
+            adrRelasi temp = r;
+            r = r->next;
             delete temp;
         }
-        p->firstKota = nullptr;
+        p->firstRelasi = nullptr;
 
         if (p == L.first && p == L.last) {
             L.first = nullptr;
@@ -77,7 +77,12 @@ void deleteParent(ListNegara &L, string namaNegara) {
 }
 
 // Child
-adrKota createChild(string nama, double luasKota) {
+void createListKota(ListKota &L2) {
+    L2.first = nullptr;
+    L2.last= nullptr;
+}
+
+adrKota createKota(string nama, double luasKota) {
     adrKota k = new elmKota;
     k->info.nama = nama;
     k->info.luasKota = luasKota;
@@ -86,76 +91,147 @@ adrKota createChild(string nama, double luasKota) {
     return k;
 }
 
-void insertChild(adrNegara p, adrKota k) {
-    if (p == nullptr || k == nullptr) {
-        cout << "Negara tidak ditemukan." << endl;
+void insertKota(ListKota &L2, adrKota k) {
+    if (k == nullptr) {
+        cout << "Data kota tidak valid." << endl;
+    } else if (L2.first == nullptr) {
+        L2.first = k;
+        L2.last = k;
     } else {
-        if (p->firstKota == nullptr) {
-            p->firstKota = k;
-        } else {
-            adrKota q = p->firstKota;
-            while (q->next != nullptr) {
-                q = q->next;
-            }
-            q->next = k;
-            k->prev = q;
-        }
-        p->info.luasWilayah += k->info.luasKota;
+        k->prev = L2.last;
+        L2.last->next = k;
+        L2.last = k;
     }
 }
 
-adrKota findChild(adrNegara p, string namaKota) {
+adrKota findKota(ListKota L2, string namaKota) {
     adrKota hasil = nullptr;
+    adrKota k = L2.first;
 
-    if (p != nullptr) {
-        adrKota k = p->firstKota;
-        while (k != nullptr && hasil == nullptr) {
-            if (k->info.nama == namaKota) {
-                hasil = k;
-            } else {
-                k = k->next;
-            }
+    while (k != nullptr && hasil == nullptr) {
+        if (k->info.nama == namaKota) {
+            hasil = k;
+        } else {
+            k = k->next;
         }
     }
 
     return hasil;
 }
 
-void deleteChild(adrNegara p, string namaKota) {
+void deleteKota(ListNegara &L, ListKota &L2, string namaKota) {
+    adrKota k = findKota(L2, namaKota);
+
+    if (k == nullptr) {
+        cout << "Data kota tidak ditemukan" << endl;
+    } else {
+        adrNegara p = L.first;
+        while (p != nullptr) {
+            if (findRelasi(p, namaKota) != nullptr) {
+                deleteRelasi(p, namaKota);
+            }
+            p = p->next;
+        }
+
+        if (k == L2.first && k == L2.last) {
+            L2.first = nullptr;
+            L2.last = nullptr;
+        } else if (k == L2.first) {
+            L2.first = k->next;
+            L2.first->prev = nullptr;
+        } else if (k == L2.last) {
+            L2.last = k->prev;
+            L2.last->next = nullptr;
+        } else {
+            k->prev->next = k->next;
+            k->next->prev = k->prev;
+        }
+
+        delete k;
+        cout << "Data kota " << namaKota << " berhasil dihapus dari L2." << endl;
+    }
+}
+
+// Relasi
+adrRelasi createRelasi(adrKota k) {
+    adrRelasi r = new elmRelasi;
+    r->kota = k;
+    r->next = nullptr;
+    r->prev = nullptr;
+    return r;
+}
+
+adrRelasi findRelasi(adrNegara p, string namaKota) {
+    adrRelasi hasil = nullptr;
+
+    if (p != nullptr) {
+        adrRelasi r = p->firstRelasi;
+        while (r != nullptr && hasil == nullptr) {
+            if (r->kota != nullptr && r->kota->info.nama == namaKota) {
+                hasil = r;
+            } else {
+                r = r->next;
+            }
+        }
+    }
+    return hasil;
+}
+
+void insertRelasi(adrNegara p, adrKota k) {
+    if (p == nullptr || k == nullptr) {
+        cout << "Negara atau kota tidak ditemukan." << endl;
+    } else if (findRelasi(p, k->info.nama) != nullptr) {
+        cout << "Relasi kota " << k->info.nama << " sudah ada di " << p->info.nama << "." << endl;
+    } else {
+        adrRelasi r = createRelasi(k);
+        if (p->firstRelasi == nullptr) {
+            p->firstRelasi = r;
+        } else {
+            adrRelasi q = p->firstRelasi;
+            while (q->next != nullptr) {
+                q = q->next;
+            }
+            q->next = r;
+            r->prev = q;
+        }
+        p->info.luasWilayah += k->info.luasKota;
+        cout << "Berhasil memasukkan relasi" << endl;
+    }
+}
+
+void deleteRelasi(adrNegara p, string namaKota) {
     if (p == nullptr) {
         cout << "Data negara tidak ditemukan" << endl;
     } else {
-        adrKota k = findChild(p, namaKota);
+        adrRelasi r = findRelasi(p, namaKota);
 
-        if (k == nullptr) {
-            cout << "Data kota tidak ditemukan " << endl;
+        if (r == nullptr) {
+            cout << "Relasi kota tidak ditemukan di " << p->info.nama << endl;
         } else {
-            double penguranganWilayah = k->info.luasKota;
+            double penguranganWilayah = r->kota->info.luasKota;
 
-            if (k == p->firstKota) {
-                p->firstKota = k->next;
-                if (p->firstKota != nullptr) {
-                    p->firstKota->prev = nullptr;
+            if (r == p->firstRelasi) {
+                p->firstRelasi = r->next;
+                if (p->firstRelasi != nullptr) {
+                    p->firstRelasi->prev = nullptr;
                 }
             } else {
-                k->prev->next = k->next;
-                if (k->next != nullptr) {
-                    k->next->prev = k->prev;
+                r->prev->next = r->next;
+                if (r->next != nullptr) {
+                    r->next->prev = r->prev;
                 }
             }
+            delete r;
 
-            delete k;
-
-            if (p->firstKota == nullptr || p->info.luasWilayah - penguranganWilayah < 0) {
+            if (p->firstRelasi == nullptr || p->info.luasWilayah - penguranganWilayah < 0) {
                 p->info.luasWilayah = 0;
             } else {
                 p->info.luasWilayah -= penguranganWilayah;
             }
 
-            cout << "Data kota berhasil dihapus dari " << endl;
+            cout << "\nRelasi kota " << namaKota << " berhasil dihapus dari " << p->info.nama << endl;
         }
     }
-
 }
 
 // Print
@@ -165,7 +241,7 @@ void printNegara(ListNegara L) {
     } else {
         adrNegara p = L.first;
         int num = 1;
-        cout << "=== DAFTAR NEGARA ===" << endl;
+
         while (p != nullptr) {
             cout << num << ". " << p->info.nama << " (Luas: " << p->info.luasWilayah / 1000.0 << "k km2)" << endl;
             p = p->next;
@@ -174,28 +250,17 @@ void printNegara(ListNegara L) {
     }
 }
 
-void printKota(ListNegara L) {
-    if (L.first == nullptr) {
-        cout << "Belum ada kota" << endl;
+void printKota(ListKota L2) {
+    if (L2.first == nullptr) {
+        cout << "Tidak ada data kota" << endl;
     } else {
-        adrNegara p = L.first;
+        adrKota k = L2.first;
         int num = 1;
-        bool statusKota = false;
 
-        cout << "=== DAFTAR KOTA ===" << endl;
-        while (p != nullptr) {
-            adrKota k = p->firstKota;
-            while (k != nullptr) {
-                cout << num << ". " << k->info.nama << " (Luas: " << k->info.luasKota / 1000.0 << "k km2)" << endl;
-                k = k->next;
-                num++;
-                statusKota = true;
-            }
-            p = p->next;
-        }
-
-        if (!statusKota) {
-            cout << "Belum ada data kota." << endl;
+        while (k != nullptr) {
+            cout << num << ". " << k->info.nama << " (Luas: " << k->info.luasKota / 1000.0 << "k km2)" << endl;
+            k = k->next;
+            num++;
         }
     }
 }
@@ -205,17 +270,16 @@ void printAll(ListNegara L) {
         cout << "Tidak ada data negara" << endl;
     } else {
         adrNegara p = L.first;
-        cout << "=== DAFTAR NEGARA & KOTA ===" << endl;
         while (p != nullptr) {
             cout << "Negara : " << p->info.nama << " (Luas: " << p->info.luasWilayah / 1000.0 << "k km2)" << endl;
 
-            adrKota k = p->firstKota;
-            if (k == nullptr) {
-                cout << "   -> (Tidak ada kota di negara ini)" << endl;
+            adrRelasi r = p->firstRelasi;
+            if (r == nullptr) {
+                cout << "   -> (Tidak ada kota)" << endl;
             } else {
-                while (k != nullptr) {
-                    cout << "   - Kota: " << k->info.nama << " (Luas: " << k->info.luasKota / 1000.0 << "k km2)" << endl;
-                    k = k->next;
+                while (r != nullptr) {
+                    cout << "   - Kota: " << r->kota->info.nama << " (Luas: " << r->kota->info.luasKota / 1000.0 << "k km2)" << endl;
+                    r = r->next;
                 }
             }
             p = p->next;
@@ -224,58 +288,123 @@ void printAll(ListNegara L) {
 }
 
 // Fitur tambahan
-void sortNegaraByLuas(ListNegara &L) {
-    if (L.first != nullptr && L.first->next != nullptr) {
+void sortNegaraByLuas(ListNegara &L1, bool ascending) {
+    if (L1.first != nullptr && L1.first->next != nullptr) {
         bool swapped;
-        adrNegara ptr;
-        adrNegara lptr = nullptr;
+        adrNegara pointer;
+        adrNegara lpointer = nullptr;
 
         do {
             swapped = false;
-            ptr = L.first;
+            pointer = L1.first;
 
-            while (ptr->next != lptr) {
-                if (ptr->info.luasWilayah > ptr->next->info.luasWilayah) {
+            while (pointer->next != lpointer) {
+                bool tukar;
+                if (ascending) {
+                    tukar = (pointer->info.luasWilayah > pointer->next->info.luasWilayah);
+                } else {
+                    tukar = (pointer->info.luasWilayah < pointer->next->info.luasWilayah);
+                }
 
-                    Negara tempInfo = ptr->info;
-                    ptr->info = ptr->next->info;
-                    ptr->next->info = tempInfo;
+                if (tukar) {
+                    Negara tempInfo = pointer->info;
+                    pointer->info = pointer->next->info;
+                    pointer->next->info = tempInfo;
 
-                    adrKota tempKota = ptr->firstKota;
-                    ptr->firstKota = ptr->next->firstKota;
-                    ptr->next->firstKota = tempKota;
+                    adrRelasi tempRelasi = pointer->firstRelasi;
+                    pointer->firstRelasi = pointer->next->firstRelasi;
+                    pointer->next->firstRelasi = tempRelasi;
 
                     swapped = true;
                 }
-                ptr = ptr->next;
+                pointer = pointer->next;
             }
-            lptr = ptr;
+            lpointer = pointer;
         } while (swapped);
     }
 }
 
-void sortKotaByLuas(adrNegara P) {
-    if (P != nullptr && P->firstKota != nullptr && P->firstKota->next != nullptr) {
+void sortKotaByLuas(ListKota &L2, bool ascending) {
+    if (L2.first != nullptr && L2.first->next != nullptr) {
         bool swapped;
-        adrKota ptr;
-        adrKota lptr = nullptr;
+        adrKota pointer;
+        adrKota lpointer = nullptr;
 
         do {
             swapped = false;
-            ptr = P->firstKota;
+            pointer = L2.first;
 
-            while (ptr->next != lptr) {
-                if (ptr->info.luasKota > ptr->next->info.luasKota) {
-                    // Tukar info kota
-                    Kota temp = ptr->info;
-                    ptr->info = ptr->next->info;
-                    ptr->next->info = temp;
+            while (pointer->next != lpointer) {
+                adrKota a = pointer;
+                adrKota b = pointer->next;
+
+                bool tukar;
+                if (ascending) {
+                    tukar = (a->info.luasKota > b->info.luasKota);
+                } else {
+                    tukar = (a->info.luasKota < b->info.luasKota);
+                }
+
+                if (tukar) {
+                    adrKota prevNode = a->prev;
+                    adrKota nextNode = b->next;
+
+                    if (prevNode != nullptr) {
+                        prevNode->next = b;
+                    } else {
+                        L2.first = b;
+                    }
+
+                    if (nextNode != nullptr) {
+                        nextNode->prev = a;
+                    } else {
+                        L2.last = a;
+                    }
+
+                    b->prev = prevNode;
+                    b->next = a;
+                    a->prev = b;
+                    a->next = nextNode;
+
+                    swapped = true;
+
+                } else {
+                    pointer = pointer->next;
+                }
+            }
+            lpointer = pointer;
+        } while (swapped);
+    }
+}
+
+void sortRelasiByLuas(adrNegara p, bool ascending) {
+    if (p != nullptr && p->firstRelasi != nullptr && p->firstRelasi->next != nullptr) {
+        bool swapped;
+        adrRelasi pointer;
+        adrRelasi lpointer = nullptr;
+
+        do {
+            swapped = false;
+            pointer = p->firstRelasi;
+
+            while (pointer->next != lpointer) {
+                bool tukar;
+                if (ascending) {
+                    tukar = (pointer->kota->info.luasKota > pointer->next->kota->info.luasKota);
+                } else {
+                    tukar = (pointer->kota->info.luasKota < pointer->next->kota->info.luasKota);
+                }
+
+                if (tukar) {
+                    adrKota temp = pointer->kota;
+                    pointer->kota = pointer->next->kota;
+                    pointer->next->kota = temp;
 
                     swapped = true;
                 }
-                ptr = ptr->next;
+                pointer = pointer->next;
             }
-            lptr = ptr;
+            lpointer = pointer;
         } while (swapped);
     }
 }

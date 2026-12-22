@@ -17,12 +17,13 @@ struct Kota {
 
 typedef struct elmNegara *adrNegara;
 typedef struct elmKota *adrKota;
+typedef struct elmRelasi *adrRelasi;
 
 struct elmNegara {
     Negara info;
     adrNegara next;
     adrNegara prev;
-    adrKota firstKota;
+    adrRelasi firstRelasi;
 };
 
 struct elmKota {
@@ -31,31 +32,50 @@ struct elmKota {
     adrKota prev;
 };
 
+struct elmRelasi {
+    adrKota kota;
+    adrRelasi next;
+    adrRelasi prev;
+};
+
 struct ListNegara {
     adrNegara first;
     adrNegara last;
 };
 
+struct ListKota {
+    adrKota first;
+    adrKota last;
+};
+
 // Parent
-void createList(ListNegara &L);
-adrNegara createParent(string nama);
-void insertParent(ListNegara &L, adrNegara p);
-void deleteParent(ListNegara &L, string namaNegara);
-adrNegara findParent(ListNegara L, string namaNegara);
+void createListNegara(ListNegara &L1);
+adrNegara createNegara(string nama);
+void insertNegara(ListNegara &L1, adrNegara p);
+adrNegara findNegara(ListNegara L1, string namaNegara);
+void deleteNegara(ListNegara &L1, string namaNegara);
 
 // Child
-adrKota createChild(string nama, double luasKota);
-void insertChild(adrNegara p, adrKota k);
-void deleteChild(adrNegara p, string namaKota);
-adrKota findChild(adrNegara p, string namaKota);
+void createListKota(ListKota &L2);
+adrKota createKota(string nama, double luasKota);
+void insertKota(ListKota &L2, adrKota k);
+adrKota findKota(ListKota L2, string namaKota);
+void deleteKota(ListNegara &L, ListKota &L2, string namaKota);
+
+// Relasi
+adrRelasi createRelasi(adrKota);
+void insertRelasi(adrNegara p, adrKota k);
+void deleteRelasi(adrNegara p, string namaKota);
+adrRelasi findRelasi(adrNegara p, string namaKota);
 
 // Print
-void printNegara(ListNegara L);
-void printKota(ListNegara L);
-void printAll(ListNegara L);
+void printNegara(ListNegara L1);
+void printKota(ListKota L2);
+void printAll(ListNegara L1);
 
 // Fitur tambahan
-void sortNegaraByLuas(ListNegara &L);
-void sortKotaByLuas(adrNegara P);
+void sortNegaraByLuas(ListNegara &L1, bool ascending);
+void sortKotaByLuas(ListKota &L2, bool ascending);
+void sortRelasiByLuas(adrNegara p, bool ascending);
 
 #endif // MLL_H_INCLUDED
